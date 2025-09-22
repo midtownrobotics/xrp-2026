@@ -48,8 +48,7 @@ public class Robot extends TimedRobot {
   // Assumes a gamepad plugged into channel 0
   private final CommandXboxController m_controller = new CommandXboxController(0);
   private final XRPRangefinder rangefinder = new XRPRangefinder();
-  private final String test = "hello";
-
+  
   // Create SmartDashboard chooser for autonomous routines
   private final SendableChooser<Command> m_chooser = new SendableChooser<>();
 
