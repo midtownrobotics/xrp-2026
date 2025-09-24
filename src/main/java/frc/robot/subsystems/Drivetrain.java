@@ -4,9 +4,19 @@
 
 package frc.robot.subsystems;
 
+import static edu.wpi.first.units.Units.Inches;
+import static edu.wpi.first.units.Units.InchesPerSecond;
+
 import java.util.function.DoubleSupplier;
 
 import edu.wpi.first.epilogue.Logged;
+import edu.wpi.first.math.controller.DifferentialDriveWheelVoltages;
+import edu.wpi.first.math.controller.PIDController;
+import edu.wpi.first.math.kinematics.ChassisSpeeds;
+import edu.wpi.first.math.kinematics.DifferentialDriveKinematics;
+import edu.wpi.first.math.kinematics.DifferentialDriveWheelSpeeds;
+import edu.wpi.first.units.measure.AngularVelocity;
+import edu.wpi.first.units.measure.LinearVelocity;
 import edu.wpi.first.util.sendable.SendableRegistry;
 import edu.wpi.first.wpilibj.BuiltInAccelerometer;
 import edu.wpi.first.wpilibj.Encoder;
@@ -15,6 +25,8 @@ import edu.wpi.first.wpilibj.xrp.XRPGyro;
 import edu.wpi.first.wpilibj.xrp.XRPMotor;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import edu.wpi.first.math.controller.PIDController;
+
 @Logged
 public class Drivetrain extends SubsystemBase {
   private static final double kGearRatio =
@@ -33,9 +45,13 @@ public class Drivetrain extends SubsystemBase {
   private final Encoder m_leftEncoder = new Encoder(4, 5);
   private final Encoder m_rightEncoder = new Encoder(6, 7);
 
+  private final DifferentialDriveKinematics m_kinematics = new DifferentialDriveKinematics(Inches.of(6.1));
+
+  private final PIDController m_leftController = new PIDController(25, 0, 0);
+  private final PIDController m_rightController = new PIDController(25, 0, 0);
+
   // Set up the differential drive controller
-  private final DifferentialDrive m_diffDrive =
-      new DifferentialDrive(m_leftMotor::set, m_rightMotor::set);
+
 
   // Set up the XRPGyro
   private final XRPGyro m_gyro = new XRPGyro();
@@ -45,8 +61,6 @@ public class Drivetrain extends SubsystemBase {
 
   /** Creates a new Drivetrain. */
   public Drivetrain() {
-    SendableRegistry.addChild(m_diffDrive, m_leftMotor);
-    SendableRegistry.addChild(m_diffDrive, m_rightMotor);
 
     // We need to invert one side of the drivetrain so that positive voltages
     // result in both sides moving forward. Depending on how your robot's
@@ -60,7 +74,25 @@ public class Drivetrain extends SubsystemBase {
   }
 
   public void arcadeDrive(double xaxisSpeed, double zaxisRotate) {
-    m_diffDrive.arcadeDrive(xaxisSpeed, zaxisRotate);
+    // m_diffDrive.arcadeDrive(xaxisSpeed, zaxisRotate);
+  }
+
+  public void drive(DifferentialDriveWheelSpeeds targetSpeeds) {
+    DifferentialDriveWheelSpeeds currentSpeeds = getCurrentSpeeds();
+
+    double currentLeftSpeed = currentSpeeds.leftMetersPerSecond;
+    double currentRightSpeed = currentSpeeds.rightMetersPerSecond;
+    double targetLeftSpeed = targetSpeeds.leftMetersPerSecond;
+    double targetRightSpeed = targetSpeeds.rightMetersPerSecond;
+
+  
+    DifferentialDriveWheelVoltages voltages = new DifferentialDriveWheelVoltages(
+      m_leftController.calculate(currentLeftSpeed, targetLeftSpeed),
+      m_rightController.calculate(currentRightSpeed, targetRightSpeed)
+    );
+
+    m_leftMotor.setVoltage(voltages.left);
+    m_rightMotor.setVoltage(voltages.right);
   }
 
   public void resetEncoders() {
@@ -88,6 +120,18 @@ public class Drivetrain extends SubsystemBase {
 
   public double getAverageDistanceInch() {
     return (getLeftDistanceInch() + getRightDistanceInch()) / 2.0;
+  }
+
+  public LinearVelocity getLeftSpeed() {
+    return InchesPerSecond.of(m_leftEncoder.getRate());
+  }
+
+  public LinearVelocity getRightSpeed() {
+    return InchesPerSecond.of(m_rightEncoder.getRate());
+  }
+
+  public DifferentialDriveWheelSpeeds getCurrentSpeeds() {
+    return new DifferentialDriveWheelSpeeds(getLeftSpeed(), getRightSpeed());
   }
 
   /**
@@ -159,5 +203,12 @@ public class Drivetrain extends SubsystemBase {
   }
   public Command arcadeDriveCommand(DoubleSupplier xaxisSpeed, DoubleSupplier yaxisSpeed) {
     return run(() -> arcadeDrive(xaxisSpeed.getAsDouble(), yaxisSpeed.getAsDouble()));
+   }
+
+   public Command driveCommand(DoubleSupplier xaxisSpeed, DoubleSupplier yaxisSpeed) {
+    return run (() -> {
+      ChassisSpeeds speeds = new ChassisSpeeds(xaxisSpeed.getAsDouble(), 0, yaxisSpeed.getAsDouble());
+      drive(m_kinematics.toWheelSpeeds(speeds));
+    });
    }
 }

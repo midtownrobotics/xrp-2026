@@ -12,6 +12,7 @@ import edu.wpi.first.wpilibj.DataLogManager;
 import edu.wpi.first.wpilibj.TimedRobot;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.filter.LinearFilter;
 import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.wpilibj.GenericHID;
@@ -48,11 +49,17 @@ public class Robot extends TimedRobot {
   // Assumes a gamepad plugged into channel 0
   private final CommandXboxController m_controller = new CommandXboxController(0);
   private final XRPRangefinder rangefinder = new XRPRangefinder();
-  
+
   // Create SmartDashboard chooser for autonomous routines
   private final SendableChooser<Command> m_chooser = new SendableChooser<>();
 
   private final Trigger rangeLessThanHalfFoot = new Trigger(() -> getRangeDistance().lt(Feet.of(0.5)));
+
+  private double computeInput(double input) {
+    double deadbandedInput = MathUtil.applyDeadband(input, 0.1);
+    return Math.copySign(deadbandedInput * deadbandedInput, deadbandedInput);
+
+  }
 
  /**
    * Use this method to define your button->command mappings. Buttons can be created by
@@ -63,7 +70,7 @@ public class Robot extends TimedRobot {
   private void configureButtonBindings() {
     // Default command is arcade drive. This will run unless another command
     // is scheduled over it.
-    m_drivetrain.setDefaultCommand(m_drivetrain.arcadeDriveCommand(() -> -m_controller.getLeftY(), () -> -m_controller.getLeftX()));
+    m_drivetrain.setDefaultCommand(m_drivetrain.driveCommand(() -> computeInput(-m_controller.getLeftY()) * 1, () -> computeInput(-m_controller.getLeftX()) * 25));
 
     // Example of how to use the onboard IO
     // Trigger userButton = new Trigger(m_onboardIO::getUserButtonPressed);

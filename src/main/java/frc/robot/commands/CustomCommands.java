@@ -75,6 +75,7 @@ public class CustomCommands {
     return Commands.sequence(
         new InstantCommand(() -> m_arm.setAngle(90), m_arm),
         new DriveDistance(1, 120, drivetrain)
+        
     );
    }
 }
