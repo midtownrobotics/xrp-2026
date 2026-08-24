@@ -77,25 +77,4 @@ public class CustomCommands {
         new DriveDistance(1, 120, drivetrain)
     );
    }
-
-   public static Command backAndForth(Drivetrain drivetrain)
-   {
-        return Commands.sequence(
-            new DriveTime(1, 0.5, drivetrain),
-            new WaitCommand(0.52),
-            new DriveTime(-1, 0.5, drivetrain),
-            new WaitCommand(0.52),
-            new DriveTime(1, 0.5, drivetrain),
-            new WaitCommand(0.52),
-            new DriveTime(-1, 0.5, drivetrain),
-            new WaitCommand(0.52)
-        );
-   }
-
-   public static Command whirlwind(Drivetrain drivetrain)
-   {
-        return Commands.sequence(
-            new TurnTime(1, 5, drivetrain)
-        );
-   }
 }

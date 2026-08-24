@@ -95,9 +95,6 @@ public class Robot extends TimedRobot {
     m_controller.leftBumper()
       .onTrue(CustomCommands.footballCharge(m_drivetrain, m_arm));
     
-    m_controller.leftTrigger()
-      .onTrue(CustomCommands.whirlwind(m_drivetrain));
-    
     // Setup SmartDashboard options
     m_chooser.setDefaultOption("Auto Routine Distance", new AutonomousDistance(m_drivetrain));
     m_chooser.addOption("Auto Routine Time", new AutonomousTime(m_drivetrain));
