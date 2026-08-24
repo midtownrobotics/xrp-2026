@@ -29,6 +29,7 @@ import frc.robot.commands.AutonomousTime;
 import frc.robot.commands.CustomCommands;
 import frc.robot.subsystems.Arm;
 import frc.robot.subsystems.Drivetrain;
+import frc.lib.hid.CommandXboxControllerMacFix;
 
 /**
  * The methods in this class are called automatically corresponding to each mode, as described in
@@ -47,6 +48,7 @@ public class Robot extends TimedRobot {
 
   // Assumes a gamepad plugged into channel 0
   private final CommandXboxController m_controller = new CommandXboxController(0);
+  // private final CommandXboxControllerMacFix m_controller = new CommandXboxControllerMacFix(0);
   private final XRPRangefinder rangefinder = new XRPRangefinder();
 
   // Create SmartDashboard chooser for autonomous routines
